@@ -1,0 +1,107 @@
+name: Build
+
+# Builds the frontend for the newest T3 Code nightly and publishes it as a release with the same
+# tag. When the patch no longer fits a nightly this fails, and people keep the build they have.
+on:
+  schedule:
+    - cron: "13,43 * * * *"
+  push:
+    branches: [main]
+    paths: ["patch/**", "icons/**", "scripts/**", ".github/workflows/build.yml"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: T3 Code release tag. Empty means the newest nightly.
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.find.outputs.tag }}
+      build: ${{ steps.find.outputs.build }}
+    steps:
+      - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          tag="$TAG"
+          if [[ -z "$tag" ]]; then
+            tag="$(gh api 'repos/pingdotgg/t3code/releases?per_page=20' \
+              --jq 'map(select(.draft | not) | .tag_name | select(contains("-nightly."))) | first')"
+          fi
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-nightly\.[0-9]+\.[0-9]+)?$ ]] || { echo "Unexpected tag: $tag"; exit 1; }
+          build=true
+          # On the schedule, only a nightly without a build needs work.
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]] && gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            build=false
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
+  # Runs T3 Code's and npm packages' code, so it gets no permission to publish.
+  build:
+    needs: find
+    if: needs.find.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ needs.find.outputs.tag }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Apply the changes
+        run: scripts/prepare.sh "$TAG" "$RUNNER_TEMP/t3code"
+      - name: Read versions
+        id: versions
+        run: echo "node=$(jq -r .engines.node "$RUNNER_TEMP/t3code/package.json")" >> "$GITHUB_OUTPUT"
+      - uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        with:
+          node-version: ${{ steps.versions.outputs.node }}
+          cache: false
+          run-install: false
+      - name: Build
+        run: scripts/build.sh "$RUNNER_TEMP/t3code" "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend
+          path: ${{ runner.temp }}/out
+          compression-level: 0
+          retention-days: 3
+
+  publish:
+    needs: [find, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.find.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: frontend
+      - name: Publish
+        run: |
+          sha256sum --check <<< "$(cat frontend.tar.gz.sha256)  frontend.tar.gz"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # The checksum goes last: updaters look at it first.
+            gh release upload "$TAG" frontend.tar.gz --clobber
+            gh release upload "$TAG" frontend.tar.gz.sha256 --clobber
+          else
+            gh release create "$TAG" frontend.tar.gz frontend.tar.gz.sha256 --target "$GITHUB_SHA" \
+              --title "Tidy for ${TAG#v}" \
+              --notes "Unofficial frontend for T3 Code ${TAG#v}. Not made or endorsed by T3 Tools, Inc."
+          fi
