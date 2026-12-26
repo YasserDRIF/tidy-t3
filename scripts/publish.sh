@@ -19,6 +19,14 @@ fi
 remote() { git -c credential.helper= -c credential.helper='!gh auth git-credential' "$@"; }
 remote pull -q --ff-only
 
+# The shared patch can already fit a newer T3 Code than this checkout. Then the checkout goes
+# first: it is shared again once it has moved on.
+tag="$(git -C "$repo" describe --tags --abbrev=0 --match 'v*' "$branch")"
+if [[ "$(printf '%s\n' "$tag" "$(cat patch/BASE)" | sort -V | tail -1)" != "$tag" ]]; then
+  echo "The shared changes are already made on $(cat patch/BASE), newer than $tag."
+  exit 0
+fi
+
 # The changes without the line numbers and hashes that move with every T3 Code release.
 content() { grep -avE '^(index |@@ )' patch/frontend.patch | git hash-object --stdin; }
 before="$(content)"
