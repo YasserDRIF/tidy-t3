@@ -15,6 +15,8 @@ if grep -E '^(\./)?(apps/web|packages/client-runtime)/.*error TS' typecheck.log;
 
 cd apps/web
 unset VITE_HTTP_URL VITE_WS_URL VITE_SIDEBAR_MACHINES
+# Release notes and downloads of T3 Code come from its own repo, not from the one running this build.
+export T3CODE_DESKTOP_UPDATE_REPOSITORY=pingdotgg/t3code
 vp build --outDir dist
 vp exec playwright install chromium-headless-shell
 node scripts/verify-built-boot.ts
