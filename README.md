@@ -22,11 +22,10 @@ Every pair shows the same sample chats in the same window size. "Before" is T3 C
 ### The whole window
 
 <table>
-<tr><th width="50%">Before: T3 Code</th><th width="50%">After: Tidy</th></tr>
-<tr>
-<td width="50%" valign="top"><img src="docs/window-before.png" alt="T3 Code with a chat open" /></td>
-<td width="50%" valign="top"><img src="docs/window-after.png" alt="The same chat in Tidy" /></td>
-</tr>
+<tr><th>Before: T3 Code</th></tr>
+<tr><td><img src="docs/window-before.png" alt="T3 Code with a chat open" /></td></tr>
+<tr><th>After: Tidy</th></tr>
+<tr><td><img src="docs/window-after.png" alt="The same chat in Tidy" /></td></tr>
 </table>
 
 ### The sidebar
@@ -112,19 +111,17 @@ Mark a spot on a picture, PDF, video or HTML page, write what should change, and
 They used to cover the window. Now they open beside your chats, with their button selected at the bottom of the sidebar.
 
 <table>
-<tr><th width="50%">Before: T3 Code</th><th width="50%">After: Tidy</th></tr>
-<tr>
-<td width="50%" valign="top"><img src="docs/settings-before.png" alt="Settings in a window over the app" /></td>
-<td width="50%" valign="top"><img src="docs/settings-after.png" alt="Settings as a page beside the chats" /></td>
-</tr>
+<tr><th>Before: T3 Code</th></tr>
+<tr><td><img src="docs/settings-before.png" alt="Settings in a window over the app" /></td></tr>
+<tr><th>After: Tidy</th></tr>
+<tr><td><img src="docs/settings-after.png" alt="Settings as a page beside the chats" /></td></tr>
 </table>
 
 <table>
-<tr><th width="50%">Before: T3 Code</th><th width="50%">After: Tidy</th></tr>
-<tr>
-<td width="50%" valign="top"><img src="docs/usage-before.png" alt="Usage in a window over the app" /></td>
-<td width="50%" valign="top"><img src="docs/usage-after.png" alt="Usage as a page beside the chats" /></td>
-</tr>
+<tr><th>Before: T3 Code</th></tr>
+<tr><td><img src="docs/usage-before.png" alt="Usage in a window over the app" /></td></tr>
+<tr><th>After: Tidy</th></tr>
+<tr><td><img src="docs/usage-after.png" alt="Usage as a page beside the chats" /></td></tr>
 </table>
 
 ### A new chat
