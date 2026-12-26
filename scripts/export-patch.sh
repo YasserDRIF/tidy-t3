@@ -10,11 +10,9 @@ git -C "$repo" diff --binary "$tag" "$branch" -- . ':!pnpm-lock.yaml' > "$here/p
 git -C "$repo" diff --binary "$tag" "$branch" -- pnpm-lock.yaml > "$here/patch/lockfile.patch"
 echo "$tag" > "$here/patch/BASE"
 
-# Words that must never be shared, one per line. The file stays on the maintainer's computer.
-private="${TIDY_PRIVATE_WORDS:-$HOME/.config/tidy-t3/private-words}"
-if [[ ! -s "$private" ]]; then echo "No list of private words at $private." >&2; exit 1; fi
-if grep -E '^\+' "$here/patch/frontend.patch" | grep -inFf "$private" | cut -c1-200; then
-  echo "The patch contains private words (above). Nothing should be pushed." >&2
-  exit 1
+# Nothing private may be shared. See the script for where the list of words is.
+if ! "$here/scripts/check-private.py" patch; then
+  echo "The patch may contain private data (above). Nothing should be pushed." >&2
+  exit 3
 fi
 echo "Exported $branch on $tag."
