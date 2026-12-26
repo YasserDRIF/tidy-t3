@@ -5578,10 +5578,10 @@ index 68b227382d..52f943e76c 100644
      </div>
    );
 diff --git a/apps/web/src/components/BranchToolbar.logic.ts b/apps/web/src/components/BranchToolbar.logic.ts
-index 2b55a3a328..2722f7c079 100644
+index f87639ed65..2722f7c079 100644
 --- a/apps/web/src/components/BranchToolbar.logic.ts
 +++ b/apps/web/src/components/BranchToolbar.logic.ts
-@@ -82,21 +82,6 @@ export function offersWorkspaceModes(input: {
+@@ -82,22 +82,6 @@ export function offersWorkspaceModes(input: {
    return !input.isScratchProject && (input.isGitRepo || input.tracksGitRepositories);
  }
  
@@ -5589,14 +5589,15 @@ index 2b55a3a328..2722f7c079 100644
 -  isDraftHeroState: boolean;
 -  persistInActiveThreads: boolean;
 -  hasActiveProject: boolean;
--  isGitRepo: boolean;
+-  workspaceModesOffered: boolean;
 -  showEnvironmentIndicator: boolean;
 -}): boolean {
 -  // A new thread always shows the strip, since it names the permissions the first send uses.
 -  return (
 -    input.hasActiveProject &&
 -    (input.isDraftHeroState ||
--      (input.persistInActiveThreads && (input.isGitRepo || input.showEnvironmentIndicator)))
+-      (input.persistInActiveThreads &&
+-        (input.workspaceModesOffered || input.showEnvironmentIndicator)))
 -  );
 -}
 -
@@ -5905,7 +5906,7 @@ index c91bfb73e0..0b874268a4 100644
          )}
          <ComposerContextLabel>
 diff --git a/apps/web/src/components/ChatMarkdown.tsx b/apps/web/src/components/ChatMarkdown.tsx
-index fb4f46d842..9e8978a7d2 100644
+index cb476eecd0..595290e06a 100644
 --- a/apps/web/src/components/ChatMarkdown.tsx
 +++ b/apps/web/src/components/ChatMarkdown.tsx
 @@ -1661,9 +1661,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
@@ -5953,7 +5954,7 @@ index fb4f46d842..9e8978a7d2 100644
    table: function MarkdownTableRenderer({ node: _node, ...props }) {
      return <MarkdownTable {...props} />;
 diff --git a/apps/web/src/components/ChatView.browser.test.tsx b/apps/web/src/components/ChatView.browser.test.tsx
-index 6b69bc4354..1fb0b8d4ec 100644
+index c768868474..5ce66ac123 100644
 --- a/apps/web/src/components/ChatView.browser.test.tsx
 +++ b/apps/web/src/components/ChatView.browser.test.tsx
 @@ -615,6 +615,26 @@ it("a file picked after the phone composer collapses still attaches", async () =
@@ -5983,7 +5984,7 @@ index 6b69bc4354..1fb0b8d4ec 100644
  it("a stashed prompt ending in a file chip restores with the chip", async () => {
    using _environment = installFakeEnvironment([]);
    const draftId = DraftId.make("draft-28338");
-@@ -1761,7 +1781,7 @@ it("a tool call's start and finish reach the timeline without rendering the chat
+@@ -1783,7 +1803,7 @@ it("a tool call's start and finish reach the timeline without rendering the chat
          status,
          completedAt: status === "completed" ? thread.items[0]!.updatedAt : null,
          type: "command_execution",
@@ -5992,7 +5993,7 @@ index 6b69bc4354..1fb0b8d4ec 100644
          output: "",
          exitCode: status === "completed" ? 0 : null,
        } as never,
-@@ -1787,7 +1807,7 @@ it("a tool call's start and finish reach the timeline without rendering the chat
+@@ -1809,7 +1829,7 @@ it("a tool call's start and finish reach the timeline without rendering the chat
      command(id, index + 3, "completed");
    }
    await vi.waitFor(() => expect(delivered()).toContainEqual(["second", "completed"]));
@@ -6002,7 +6003,7 @@ index 6b69bc4354..1fb0b8d4ec 100644
  });
  
 diff --git a/apps/web/src/components/ChatView.tsx b/apps/web/src/components/ChatView.tsx
-index e2f98c6d5f..94423fa3e8 100644
+index b36873a62d..94423fa3e8 100644
 --- a/apps/web/src/components/ChatView.tsx
 +++ b/apps/web/src/components/ChatView.tsx
 @@ -6,17 +6,17 @@ import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
@@ -6155,19 +6156,10 @@ index e2f98c6d5f..94423fa3e8 100644
    const activeWorkStartedAt =
      deriveActiveWorkStartedAt(activeActivityRun, activeRuntime, localDispatchStartedAt) ??
      runlessWorkStartedAt;
-@@ -2182,15 +2188,14 @@ export default function ChatView(props: ChatViewProps) {
+@@ -2182,6 +2188,14 @@ export default function ChatView(props: ChatViewProps) {
            providerSubagentModels,
            reportedModelSelection,
          );
--  const showComposerContextStrip =
--    !embedded &&
--    shouldShowComposerContextStrip({
--      isDraftHeroState,
--      persistInActiveThreads: settings.persistComposerContextStrip,
--      hasActiveProject: activeProject !== null && !showProviderSubagentBar,
--      isGitRepo,
--      showEnvironmentIndicator: showComposerEnvironmentIndicator,
--    });
 +  const [questionHost, setQuestionHost] = useState<HTMLDivElement | null>(null);
 +  const [noticeHost, setNoticeHost] = useState<HTMLDivElement | null>(null);
 +  const [speechHost, setSpeechHost] = useState<HTMLDivElement | null>(null);
@@ -6179,6 +6171,22 @@ index e2f98c6d5f..94423fa3e8 100644
    const terminalShortcutLabelOptions = {
      context: {
        terminalFocus: true,
+@@ -2747,15 +2761,6 @@ export default function ChatView(props: ChatViewProps) {
+     isGitRepo,
+     tracksGitRepositories: worktreeRepositoryChoices.tracksGitRepositories,
+   });
+-  const showComposerContextStrip =
+-    !embedded &&
+-    shouldShowComposerContextStrip({
+-      isDraftHeroState,
+-      persistInActiveThreads: settings.persistComposerContextStrip,
+-      hasActiveProject: activeProject !== null && !showProviderSubagentBar,
+-      workspaceModesOffered,
+-      showEnvironmentIndicator: showComposerEnvironmentIndicator,
+-    });
+   const rememberedWorktreeRepositories = useRememberedWorktreeRepositories(activeProject ?? null);
+   const sendEnvMode = resolveSendEnvMode({
+     requestedEnvMode: envMode,
 @@ -2812,26 +2817,6 @@ export default function ChatView(props: ChatViewProps) {
        composerReservedHeightRef.current = reservedHeight;
        setComposerReservedHeight(reservedHeight);
@@ -6832,10 +6840,10 @@ index dabe1f4844..e724665f2d 100644
        shape: {
          inline: "",
 diff --git a/apps/web/src/components/DiffPanel.tsx b/apps/web/src/components/DiffPanel.tsx
-index 5354b97541..185812dbf7 100644
+index d0521409ab..800b167d07 100644
 --- a/apps/web/src/components/DiffPanel.tsx
 +++ b/apps/web/src/components/DiffPanel.tsx
-@@ -1345,7 +1345,23 @@ export default function DiffPanel({
+@@ -1346,7 +1346,23 @@ export default function DiffPanel({
      repositorySections.length > 0 ? "@max-[30rem]/diff-header:hidden" : undefined;
    const headerRow = (
      <>
@@ -6860,7 +6868,7 @@ index 5354b97541..185812dbf7 100644
          <DropdownMenu
            onOpenChange={(open) => {
              setScopeMenuOpen(open);
-@@ -1817,28 +1833,12 @@ export default function DiffPanel({
+@@ -1818,28 +1834,12 @@ export default function DiffPanel({
              />
            </span>
          ) : null}
@@ -6890,7 +6898,7 @@ index 5354b97541..185812dbf7 100644
                  variant="ghost"
                  aria-label={allDiffFilesCollapsed ? gt`Expand all files` : gt`Collapse all files`}
                  onClick={toggleDiffFileCollapse}
-@@ -1879,7 +1879,7 @@ export default function DiffPanel({
+@@ -1880,7 +1880,7 @@ export default function DiffPanel({
              <Toggle
                aria-label={wordWrap ? gt`Disable diff line wrapping` : gt`Enable diff line wrapping`}
                variant="ghost"
@@ -6899,7 +6907,7 @@ index 5354b97541..185812dbf7 100644
                pressed={wordWrap}
                onPressedChange={(pressed) => {
                  setWordWrapOverride(Boolean(pressed));
-@@ -1897,7 +1897,7 @@ export default function DiffPanel({
+@@ -1898,7 +1898,7 @@ export default function DiffPanel({
                  diffIgnoreWhitespace ? gt`Show whitespace changes` : gt`Hide whitespace changes`
                }
                variant="ghost"
@@ -6908,7 +6916,7 @@ index 5354b97541..185812dbf7 100644
                pressed={diffIgnoreWhitespace}
                onPressedChange={(pressed) => {
                  useDiffPanelSessionStore.getState().setIgnoreWhitespace(Boolean(pressed));
-@@ -1914,7 +1914,7 @@ export default function DiffPanel({
+@@ -1915,7 +1915,7 @@ export default function DiffPanel({
                <Toggle
                  aria-label={gt`Hide test files`}
                  variant="ghost"
@@ -6917,7 +6925,7 @@ index 5354b97541..185812dbf7 100644
                  pressed={hideTestFiles}
                  onPressedChange={(pressed) => setHideTestFiles(Boolean(pressed))}
                />
-@@ -1940,7 +1940,7 @@ export default function DiffPanel({
+@@ -1941,7 +1941,7 @@ export default function DiffPanel({
                <Toggle
                  aria-label={fileTreeOpen ? gt`Hide file tree` : gt`Show file tree`}
                  variant="ghost"
@@ -14238,7 +14246,7 @@ index 0bdf9254c2..cd6241fa74 100644
    );
  }
 diff --git a/apps/web/src/components/chat/LinkRequestCard.tsx b/apps/web/src/components/chat/LinkRequestCard.tsx
-index b83c0fddea..c8aa3fee55 100644
+index 5fd4ef340f..4f960ec394 100644
 --- a/apps/web/src/components/chat/LinkRequestCard.tsx
 +++ b/apps/web/src/components/chat/LinkRequestCard.tsx
 @@ -1,3 +1,4 @@
@@ -14483,7 +14491,7 @@ index b51a3b714c..33e7df7c9a 100644
          }
        >
 diff --git a/apps/web/src/components/chat/MessagesTimeline.browser.test.tsx b/apps/web/src/components/chat/MessagesTimeline.browser.test.tsx
-index 47b3989575..26444461db 100644
+index b8e871d0bf..9074ae93a5 100644
 --- a/apps/web/src/components/chat/MessagesTimeline.browser.test.tsx
 +++ b/apps/web/src/components/chat/MessagesTimeline.browser.test.tsx
 @@ -514,6 +514,49 @@ describe("MessagesTimeline work rows", () => {
@@ -14536,15 +14544,15 @@ index 47b3989575..26444461db 100644
    it("keeps a turn the reader expanded open when the next run starts", async () => {
      const readRunId = RunId.make("read-run");
      const nextRunId = RunId.make("next-run");
-@@ -740,64 +783,85 @@ describe("MessagesTimeline work rows", () => {
+@@ -742,64 +785,85 @@ describe("MessagesTimeline work rows", () => {
      },
    );
  
 -  it("keeps the work disclosure per thread when a fork shares its agents", async () => {
 +  it("opens earlier updates one by one, and keeps them per thread when a fork shares them", async () => {
      setup();
-     using _threadAtom = vi
-       .spyOn(environmentThreadDetails, "threadAtom")
+     using _threadOutlineAtom = vi
+       .spyOn(environmentThreadDetails, "threadOutlineAtom")
        .mockReturnValue(Atom.make({ projection: { subagents: [] } }) as never);
 -    const subagent = (id: string) =>
 -      ({
@@ -14665,7 +14673,7 @@ index 47b3989575..26444461db 100644
    });
  
    it("wraps fetched file reads and highlights more lines as they scroll into view", async () => {
-@@ -1584,10 +1648,12 @@ describe("MessagesTimeline citations", () => {
+@@ -1586,10 +1650,12 @@ describe("MessagesTimeline citations", () => {
      entries,
      routeThreadKey,
      citationRequest,
@@ -14678,7 +14686,7 @@ index 47b3989575..26444461db 100644
    }) {
      const [staticProps] = useState(baseProps);
      const listRef = useRef<LegendListRef | null>(null);
-@@ -1615,6 +1681,7 @@ describe("MessagesTimeline citations", () => {
+@@ -1617,6 +1683,7 @@ describe("MessagesTimeline citations", () => {
        <div className="relative flex h-80 w-[640px] flex-col">
          <MessagesTimeline
            {...staticProps}
@@ -14686,7 +14694,7 @@ index 47b3989575..26444461db 100644
            listRef={listRef}
            routeThreadKey={routeThreadKey}
            displayThreadKey={routeThreadKey}
-@@ -1672,6 +1739,111 @@ describe("MessagesTimeline citations", () => {
+@@ -1674,6 +1741,111 @@ describe("MessagesTimeline citations", () => {
      await expect.element(screen.getByRole("button", { name: "Scroll to end" })).toBeVisible();
    });
  
@@ -14798,7 +14806,7 @@ index 47b3989575..26444461db 100644
    it("shows Scroll to end when opening a remembered scrolled-up thread", async () => {
      setup();
      const routeThreadKey = `environment-local:thread-remount-${Math.random().toString(36).slice(2)}`;
-@@ -2127,6 +2299,7 @@ describe("MessagesTimeline attachments", () => {
+@@ -2129,6 +2301,7 @@ describe("MessagesTimeline attachments", () => {
                path,
                pending: false,
              })),
@@ -14806,7 +14814,7 @@ index 47b3989575..26444461db 100644
            }}
          />
        </TimelineRowCtx>,
-@@ -2174,6 +2347,26 @@ describe("MessagesTimeline attachments", () => {
+@@ -2176,6 +2349,26 @@ describe("MessagesTimeline attachments", () => {
      expect(onFileOpen).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: "photo" }));
    });
  
@@ -14833,7 +14841,7 @@ index 47b3989575..26444461db 100644
    it("expands a photo sent as a generic file beside an image attachment", async () => {
      const previewUrl =
        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
-@@ -2813,6 +3006,74 @@ it("keeps concurrent approvals actionable outside collapsed work and restores se
+@@ -2815,6 +3008,74 @@ it("keeps concurrent approvals actionable outside collapsed work and restores se
    await expect.element(screen.getByText("Open the current tab", { exact: true })).toBeVisible();
  });
  
@@ -14908,7 +14916,7 @@ index 47b3989575..26444461db 100644
  it("renders lone in-progress tools on settled failed turns in WorkGroupSection", async () => {
    setup();
    const threadId = ThreadId.make("failed-lone-running-thread");
-@@ -2964,6 +3225,34 @@ it("renders lone in-progress tools on settled failed turns in WorkGroupSection",
+@@ -2966,6 +3227,34 @@ it("renders lone in-progress tools on settled failed turns in WorkGroupSection",
      expect(row).not.toBeNull();
      expect(row?.textContent).toContain("git status");
    });
@@ -14944,7 +14952,7 @@ index 47b3989575..26444461db 100644
  
  it("keeps the selected minimap turn on assistive activation without pointer coordinates", async () => {
 diff --git a/apps/web/src/components/chat/MessagesTimeline.logic.test.ts b/apps/web/src/components/chat/MessagesTimeline.logic.test.ts
-index 6e6606230a..c328575266 100644
+index 70ce403d59..932ab1ba91 100644
 --- a/apps/web/src/components/chat/MessagesTimeline.logic.test.ts
 +++ b/apps/web/src/components/chat/MessagesTimeline.logic.test.ts
 @@ -346,7 +346,7 @@ describe("deriveMessagesTimelineRows", () => {
@@ -15296,10 +15304,10 @@ index 6e6606230a..c328575266 100644
 +  });
 +});
 +
- it("keeps a long answer visible when a delegated task wakes the thread after it", () => {
-   const time = (second: number) => new Date(Date.UTC(2026, 0, 1, 0, 0, second)).toISOString();
-   const work = (id: string, run: string, second: number, wake = false): TimelineEntry => ({
-@@ -3251,7 +3480,8 @@ it("keeps a long answer visible when a delegated task wakes the thread after it"
+ it.each([
+   ["before", 2],
+   ["after", 10],
+@@ -3255,7 +3484,8 @@ it.each([
          "summary",
          "initial",
          5,
@@ -15307,9 +15315,9 @@ index 6e6606230a..c328575266 100644
 +        "### What changes for US tenants\n\n- Calling hours now have a default window.\n- Launches refuse to start without a valid timezone.\n- Sports drops the old regional copy.\n- " +
 +          "Every campaign keeps its own window. ".repeat(8),
        ),
+       ...(childSecond > 5 ? [child] : []),
        work("review", "wake", 20, true),
-       work("check-size", "wake", 21),
-@@ -4103,25 +4333,10 @@ describe("live subagents after their parent turn settles", () => {
+@@ -4108,25 +4338,10 @@ describe("live subagents after their parent turn settles", () => {
        supportsConversationRollback: false,
      });
  
@@ -24466,7 +24474,7 @@ index 0000000000..7d544a0842
 +  );
 +}
 diff --git a/apps/web/src/components/chat/TimelineOverlays.tsx b/apps/web/src/components/chat/TimelineOverlays.tsx
-index 3c5268c324..b92ddbcd7f 100644
+index 24f622dc19..cbe130b443 100644
 --- a/apps/web/src/components/chat/TimelineOverlays.tsx
 +++ b/apps/web/src/components/chat/TimelineOverlays.tsx
 @@ -1,7 +1,8 @@
@@ -26870,7 +26878,7 @@ index 87ee4c27ee..922fa4612a 100644
 +  (modelSwitch.from.model !== modelSwitch.to.model ||
 +    modelSwitch.from.instanceId !== modelSwitch.to.instanceId);
 diff --git a/apps/web/src/components/chat/V2LifecycleRow.tsx b/apps/web/src/components/chat/V2LifecycleRow.tsx
-index 07f3f3015a..58df4bdf14 100644
+index 68714592d4..a96ceb0cbb 100644
 --- a/apps/web/src/components/chat/V2LifecycleRow.tsx
 +++ b/apps/web/src/components/chat/V2LifecycleRow.tsx
 @@ -1,3 +1,6 @@
@@ -30598,10 +30606,10 @@ index 0cf1de39cb..1024307aaa 100644
          measuredMultiline.current = next;
          setIsMultiline(next);
 diff --git a/apps/web/src/components/chat/useHandoffProject.tsx b/apps/web/src/components/chat/useHandoffProject.tsx
-index f3a9b2cc33..2c11b2e244 100644
+index adeabc1f05..fd6c1698d7 100644
 --- a/apps/web/src/components/chat/useHandoffProject.tsx
 +++ b/apps/web/src/components/chat/useHandoffProject.tsx
-@@ -77,7 +77,7 @@ export function useHandoffProject(
+@@ -75,7 +75,7 @@ export function useHandoffProject(
            <SelectPopup alignItemWithTrigger={false}>
              {candidates.map((candidate) => (
                <SelectItem key={candidate.id} value={candidate.id}>
@@ -31101,7 +31109,7 @@ index 9b0857f2ac..b9b66bb563 100644
        <StateIcon />
        <ContextChipLabel>{props.label}</ContextChipLabel>
 diff --git a/apps/web/src/components/diffs/DiffFileTree.tsx b/apps/web/src/components/diffs/DiffFileTree.tsx
-index 0ce99485c2..8644c13342 100644
+index 3ba8140430..fa3a10a54c 100644
 --- a/apps/web/src/components/diffs/DiffFileTree.tsx
 +++ b/apps/web/src/components/diffs/DiffFileTree.tsx
 @@ -1,3 +1,4 @@
@@ -31109,7 +31117,7 @@ index 0ce99485c2..8644c13342 100644
  import type { GitStatusEntry } from "@pierre/trees";
  import { FileTree, useFileTree } from "@pierre/trees/react";
  import { T, useGT } from "gt-react";
-@@ -231,7 +232,7 @@ export function DiffFileTree({
+@@ -235,7 +236,7 @@ export function DiffFileTree({
    return (
      <div className={cn("flex min-h-0 flex-1 flex-col bg-background", className)}>
        <div
@@ -31119,7 +31127,7 @@ index 0ce99485c2..8644c13342 100644
        >
          <span className="px-1 font-medium text-foreground">
 diff --git a/apps/web/src/components/files/AttachmentFilePreview.browser.test.tsx b/apps/web/src/components/files/AttachmentFilePreview.browser.test.tsx
-index a21b1d097f..4974c8086e 100644
+index d7d31b6f87..a5af6a9c72 100644
 --- a/apps/web/src/components/files/AttachmentFilePreview.browser.test.tsx
 +++ b/apps/web/src/components/files/AttachmentFilePreview.browser.test.tsx
 @@ -1103,7 +1103,7 @@ it.each([
@@ -32742,7 +32750,7 @@ index bfd3a9871b..78a1deb5e9 100644
          ) : null}
          {trailingActions}
 diff --git a/apps/web/src/components/preview/PreviewRecentUrlCard.tsx b/apps/web/src/components/preview/PreviewRecentUrlCard.tsx
-index fd7946013b..7583683447 100644
+index 48078c9a67..bb8f9d23ce 100644
 --- a/apps/web/src/components/preview/PreviewRecentUrlCard.tsx
 +++ b/apps/web/src/components/preview/PreviewRecentUrlCard.tsx
 @@ -39,7 +39,7 @@ export function PreviewRecentUrlCard({ threadRef, entry, onOpen, onRemove }: Pro
@@ -32755,10 +32763,10 @@ index fd7946013b..7583683447 100644
            </span>
          </div>
 diff --git a/apps/web/src/components/preview/PreviewView.tsx b/apps/web/src/components/preview/PreviewView.tsx
-index 16065d3889..171e30b12f 100644
+index a4b1639160..4b41e873f8 100644
 --- a/apps/web/src/components/preview/PreviewView.tsx
 +++ b/apps/web/src/components/preview/PreviewView.tsx
-@@ -330,7 +330,7 @@ export function PreviewView({
+@@ -331,7 +331,7 @@ export function PreviewView({
        <bdi>{activeProfileName}</bdi>
        {profileLocation === null ? null : (
          <>
@@ -36742,7 +36750,7 @@ index c453a08136..36493153d8 100644
          "forced-colors:data-highlighted:bg-[Highlight]! forced-colors:data-highlighted:text-[HighlightText]! forced-colors:data-highlighted:forced-color-adjust-none forced-colors:data-highlighted:[&_*]:text-[HighlightText]! forced-colors:data-highlighted:[&_[data-slot=kbd]]:bg-transparent!",
        )}
 diff --git a/apps/web/src/components/ui/sidebar.tsx b/apps/web/src/components/ui/sidebar.tsx
-index 278d8e9f66..23affa9b1b 100644
+index 45135e40e2..bed5714a30 100644
 --- a/apps/web/src/components/ui/sidebar.tsx
 +++ b/apps/web/src/components/ui/sidebar.tsx
 @@ -3,7 +3,7 @@ import { useRender } from "@base-ui/react/use-render";
@@ -36762,7 +36770,7 @@ index 278d8e9f66..23affa9b1b 100644
  import { useMediaQuery } from "~/hooks/useMediaQuery";
  import { useClientSettings } from "~/hooks/useSettings";
  import {
-@@ -471,7 +472,7 @@ function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<t
+@@ -478,7 +479,7 @@ function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<t
        variant="ghost"
        {...props}
      >
@@ -36771,7 +36779,7 @@ index 278d8e9f66..23affa9b1b 100644
        <span className="sr-only">
          <T>Toggle Sidebar</T>
        </span>
-@@ -588,6 +589,7 @@ function SidebarRestoreHandle({ options }: { options: SidebarResolvedResizableOp
+@@ -595,6 +596,7 @@ function SidebarRestoreHandle({ options }: { options: SidebarResolvedResizableOp
  }
  
  function SidebarRail({
@@ -36779,7 +36787,7 @@ index 278d8e9f66..23affa9b1b 100644
    className,
    onClick,
    onPointerCancel,
-@@ -721,7 +723,7 @@ function SidebarRail({
+@@ -728,7 +730,7 @@ function SidebarRail({
        aria-label={railLabel}
        className={cn(
          /* A collapsed offcanvas rail overlaps the native scrollbar on Windows and Linux. */
@@ -36788,7 +36796,7 @@ index 278d8e9f66..23affa9b1b 100644
          "[[data-panel-animations=true]_&]:transition-all [[data-panel-animations=true]_&]:[transition-duration:var(--panel-animation-duration)] [[data-panel-animations=true]_&]:ease-out",
          "touch-none",
          canResize
-@@ -759,7 +761,10 @@ function SidebarRail({
+@@ -766,7 +768,10 @@ function SidebarRail({
        tabIndex={-1}
        type="button"
        {...props}
@@ -36800,7 +36808,7 @@ index 278d8e9f66..23affa9b1b 100644
    );
    if (canResize && resolvedResizable.collapseOnResize) return rail;
  
-@@ -853,11 +858,19 @@ function SidebarContent({
+@@ -860,11 +865,19 @@ function SidebarContent({
    );
  }
  
@@ -41542,10 +41550,10 @@ index 0000000000..4dd3fa8645
 +export const XCircleIcon = solidIcon("lucide-circle-x", pierreCircleX);
 +export const ZapIcon = solidIcon("lucide-zap", pierreBolt, { filled: pierreBoltFill });
 diff --git a/apps/web/src/index.css b/apps/web/src/index.css
-index 26eff26330..8c162faf0b 100644
+index 4451b61d81..e4515fe57e 100644
 --- a/apps/web/src/index.css
 +++ b/apps/web/src/index.css
-@@ -2369,25 +2369,24 @@ code {
+@@ -2368,25 +2368,24 @@ code {
  
  /* File links and context chips own their color and focus ring. */
  .chat-markdown a:not(.chat-markdown-file-link, :has([data-slot="context-chip-label"])) {
@@ -41583,7 +41591,7 @@ index 26eff26330..8c162faf0b 100644
  }
  
  :is(.chat-markdown, .composer-tiptap) blockquote {
-@@ -3019,3 +3018,169 @@ code {
+@@ -3018,3 +3017,169 @@ code {
  .messages-timeline-scroll:focus-visible {
    outline: none;
  }
@@ -42098,10 +42106,10 @@ index fcde31c4e9..ee0ec53ecd 100644
  import { SettingsSidebarNav } from "../components/settings/SettingsSidebarNav";
  import {
 diff --git a/apps/web/src/session-logic.ts b/apps/web/src/session-logic.ts
-index f695c8f66d..d352db4794 100644
+index e8080cced9..9a78deefff 100644
 --- a/apps/web/src/session-logic.ts
 +++ b/apps/web/src/session-logic.ts
-@@ -367,7 +367,7 @@ function projectedWorkEntryTone(item: OrchestrationV2TurnItem): WorkLogEntry["to
+@@ -368,7 +368,7 @@ function projectedWorkEntryTone(item: OrchestrationV2TurnItem): WorkLogEntry["to
    }
  }
  
@@ -42110,7 +42118,7 @@ index f695c8f66d..d352db4794 100644
    row: OrchestrationV2ProjectedTurnItem,
    resolve: MessageResolver,
    locale?: string,
-@@ -510,7 +510,7 @@ function projectedWorkEntry(
+@@ -511,7 +511,7 @@ function projectedWorkEntry(
          ...common,
          label: current
            ? resolve(
@@ -42832,10 +42840,10 @@ index 0000000000..d571988310
 +  };
 +}
 diff --git a/packages/client-runtime/package.json b/packages/client-runtime/package.json
-index ee094f6828..af38345d92 100644
+index 9979c08d9b..29a37fa530 100644
 --- a/packages/client-runtime/package.json
 +++ b/packages/client-runtime/package.json
-@@ -241,6 +241,7 @@
+@@ -242,6 +242,7 @@
      "./work-log/presentation": "./src/work-log/presentation.ts",
      "./work-log/tool-presentation": "./src/work-log/toolPresentation.ts",
      "./work-log/command-label": "./src/work-log/commandLabel.ts",
@@ -43512,7 +43520,7 @@ index e0a36e736f..5142c18184 100644
    switch (entry.itemType) {
      case "dynamic_tool":
 diff --git a/packages/client-runtime/src/work-log/presentation.ts b/packages/client-runtime/src/work-log/presentation.ts
-index 9efea6e46e..38f29959a8 100644
+index e626b4533b..399574c09e 100644
 --- a/packages/client-runtime/src/work-log/presentation.ts
 +++ b/packages/client-runtime/src/work-log/presentation.ts
 @@ -41,6 +41,7 @@ import {
@@ -43523,7 +43531,7 @@ index 9efea6e46e..38f29959a8 100644
  import type { M } from "gt-i18n";
  
  export type WorkLogToolLifecycleStatus = RuntimeItemStatus | "stopped" | "idle";
-@@ -747,10 +748,35 @@ export function resolveViewedImageAsset(
+@@ -750,10 +751,35 @@ export function resolveViewedImageAsset(
    return { resource: media.resource, alt: media.name, srcFragment: media.srcFragment };
  }
  
@@ -43559,7 +43567,7 @@ index 9efea6e46e..38f29959a8 100644
    if (action === "edit") return entry.changedFiles ?? [];
    const item = entry.structuredPayload;
    return collectToolFilePaths(
-@@ -933,6 +959,96 @@ function toolGroupActionLabel(action: ToolGroupAction, count: number, resolve: M
+@@ -936,6 +962,96 @@ function toolGroupActionLabel(action: ToolGroupAction, count: number, resolve: M
    }
  }
  
@@ -43656,7 +43664,7 @@ index 9efea6e46e..38f29959a8 100644
  function joinClauses(items: ReadonlyArray<string>, resolve: M, locale = "en"): string {
    if (items.length === 2) {
      return resolve(msg`${{ first: items[0]! }} and ${{ second: items[1]! }}`);
-@@ -1014,10 +1130,12 @@ function summarizedSteps(
+@@ -1017,10 +1133,12 @@ function summarizedSteps(
    return steps.length > 0 ? steps : entries;
  }
  
@@ -43669,7 +43677,7 @@ index 9efea6e46e..38f29959a8 100644
  ): {
    summary: string;
    hasFailure: boolean;
-@@ -1051,7 +1169,7 @@ export function summarizeToolGroup(
+@@ -1054,7 +1172,7 @@ export function summarizeToolGroup(
        sources.set(entry.toolSource.key, entry.toolSource);
        continue;
      }
@@ -43678,7 +43686,7 @@ index 9efea6e46e..38f29959a8 100644
      const key = t3Action ?? action;
      const group = groups.get(key);
      if (group) group.entries.push(entry);
-@@ -1064,7 +1182,7 @@ export function summarizeToolGroup(
+@@ -1067,7 +1185,7 @@ export function summarizeToolGroup(
      ...(group.t3Action
        ? summarizeT3ToolCalls(group.t3Action, group.entries.map(t3ToolSummaryCall), resolve)
        : {
@@ -43687,7 +43695,7 @@ index 9efea6e46e..38f29959a8 100644
              group.action,
              toolGroupActionCount(group.action, group.entries),
              resolve,
-@@ -1085,15 +1203,23 @@ export function summarizeToolGroup(
+@@ -1088,15 +1206,23 @@ export function summarizeToolGroup(
      labels.unshift(
        allIntegrations
          ? resolve(
@@ -43719,7 +43727,7 @@ index 9efea6e46e..38f29959a8 100644
      );
    }
    const sourcedCount = entries.filter(
-@@ -1106,13 +1232,21 @@ export function summarizeToolGroup(
+@@ -1109,13 +1235,21 @@ export function summarizeToolGroup(
    if (remainingCount > 0) {
      labels.push(
        resolve(
@@ -43748,7 +43756,7 @@ index 9efea6e46e..38f29959a8 100644
        ),
      );
    }
-@@ -1141,7 +1275,7 @@ export function toolGroupSummaryKind(
+@@ -1144,7 +1278,7 @@ export function toolGroupSummaryKind(
      entries.every((entry) => resolveWorkEntryToolPresentation(entry)?.icon === "pull-request")
    )
      return "pull-request";
