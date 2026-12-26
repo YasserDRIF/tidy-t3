@@ -9,9 +9,140 @@
   Not made, supported, or endorsed by T3 Tools, Inc.
 </p>
 
-![A new chat in front of a dotted planet](docs/new-chat.png)
+![A new chat in Tidy, in front of a dotted planet](docs/new-chat-after.png)
+
+**[See before and after](#before-and-after)** or **[install it](#install)**.
 
 Tidy changes how the app looks. The app itself, its server, your chats and your agents stay as they are, and you can go back to the standard look at any time.
+
+## Before and after
+
+Every pair shows the same sample chats in the same window size. "Before" is T3 Code Nightly with its own dark theme. "After" is Tidy with its Horizon theme. Click a picture to see it larger.
+
+### The whole window
+
+<table>
+<tr><th width="50%">Before: T3 Code</th><th width="50%">After: Tidy</th></tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/window-before.png" alt="T3 Code with a chat open" /></td>
+<td width="50%" valign="top"><img src="docs/window-after.png" alt="The same chat in Tidy" /></td>
+</tr>
+</table>
+
+### The sidebar
+
+Before, chats are in one list. Now they are sorted under Needs you, Pinned, Groups and Idle, and every heading opens and closes. The title comes first, with the project and computer on one line below it. CPU, memory and disk of your computers are at the bottom.
+
+<table>
+<tr><th width="50%">Before: T3 Code</th><th width="50%">After: Tidy</th></tr>
+<tr>
+<td align="center" valign="top"><img src="docs/sidebar-before.png" width="300" alt="One list of chats" /></td>
+<td align="center" valign="top"><img src="docs/sidebar-after.png" width="300" alt="Chats sorted under headings, with the computer's CPU, memory and disk at the bottom" /></td>
+</tr>
+</table>
+
+Hover a chat, and the popup now also says what it is doing or waiting for:
+
+<table>
+<tr><th width="50%">Before: T3 Code</th><th width="50%">After: Tidy</th></tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/hover-before.png" alt="The popup shows project, computer, branch and model" /></td>
+<td width="50%" valign="top"><img src="docs/hover-after.png" alt="The popup also says: Needs your approval" /></td>
+</tr>
+</table>
+
+### What the agent did
+
+Commands are shown in plain words. A file that was changed by a command counts as a changed file, and you can open its diff.
+
+<table>
+<tr><th width="50%">Before: T3 Code</th><th width="50%">After: Tidy</th></tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/steps-before.png" alt="Raw shell commands" /></td>
+<td width="50%" valign="top"><img src="docs/steps-after.png" alt="Searched for redirect, Read login.ts, Edited guard.ts, Ran npm test" /></td>
+</tr>
+</table>
+
+### The message box
+
+It is lower, and grows as you type. The folder and branch are always there.
+
+<table>
+<tr><th width="50%">Before: T3 Code</th><th width="50%">After: Tidy</th></tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/message-before.png" alt="A tall message box" /></td>
+<td width="50%" valign="top"><img src="docs/message-after.png" alt="A lower message box with folder and branch" /></td>
+</tr>
+</table>
+
+While the agent works, a small pill says what it is doing right now:
+
+<table>
+<tr><th width="50%">Before: T3 Code</th><th width="50%">After: Tidy</th></tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/running-before.png" alt="Only a stop button" /></td>
+<td width="50%" valign="top"><img src="docs/running-after.png" alt="A pill that says: Running npm test, 2m 26s" /></td>
+</tr>
+</table>
+
+### Usage left, next to each model
+
+<table>
+<tr><th width="50%">Before: T3 Code</th><th width="50%">After: Tidy</th></tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/models-before.png" alt="A list of models" /></td>
+<td width="50%" valign="top"><img src="docs/models-after.png" alt="The same list with 62% left next to each model" /></td>
+</tr>
+</table>
+
+### Comment on a part of a picture
+
+Mark a spot on a picture, PDF, video or HTML page, write what should change, and send it.
+
+<table>
+<tr><th width="50%">Before: T3 Code</th><th width="50%">After: Tidy</th></tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/comment-before.png" alt="A picture beside the chat" /></td>
+<td width="50%" valign="top"><img src="docs/comment-after.png" alt="A marked field with a comment: Hide this until there is a coupon" /></td>
+</tr>
+</table>
+
+### Settings and Usage are pages
+
+They used to cover the window. Now they open beside your chats, with their button selected at the bottom of the sidebar.
+
+<table>
+<tr><th width="50%">Before: T3 Code</th><th width="50%">After: Tidy</th></tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/settings-before.png" alt="Settings in a window over the app" /></td>
+<td width="50%" valign="top"><img src="docs/settings-after.png" alt="Settings as a page beside the chats" /></td>
+</tr>
+</table>
+
+<table>
+<tr><th width="50%">Before: T3 Code</th><th width="50%">After: Tidy</th></tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/usage-before.png" alt="Usage in a window over the app" /></td>
+<td width="50%" valign="top"><img src="docs/usage-after.png" alt="Usage as a page beside the chats" /></td>
+</tr>
+</table>
+
+### A new chat
+
+<table>
+<tr><th width="50%">Before: T3 Code</th><th width="50%">After: Tidy</th></tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/new-chat-before.png" alt="A new chat in T3 Code" /></td>
+<td width="50%" valign="top"><img src="docs/new-chat-after.png" alt="A new chat in Tidy with a dotted planet" /></td>
+</tr>
+</table>
+
+### Also new
+
+- **Horizon,** a quiet black, white and gray theme, light or dark, plain or with the planet behind new chats
+- Drag files, chats and links into your message
+- Earlier updates fold away above the answer
+- Moving dot marks for each kind of work, and pictures that load in small squares
 
 ## Install
 
@@ -46,32 +177,6 @@ T3 Code Nightly updates often, and a frontend has to match the version of the ap
 - Twice an hour, this repo looks for a new nightly. If there is one, it applies the changes, checks them, builds them and publishes the result.
 - On your Mac, a small background job looks for the build that matches your app. It installs one only after checking the download, and T3 Code reloads by itself.
 - If the changes don't fit a new nightly, you keep the build you have until they are fixed. If something looks broken in the meantime, use **View → Restore Bundled Frontend**.
-
-## What's different
-
-**Settings and Usage are pages.** They open beside your chats, with their button selected at the bottom of the sidebar.
-
-![The settings page](docs/settings.png)
-
-![The usage page](docs/usage.png)
-
-**A calmer sidebar.** Chats are sorted under Drafts, Needs you, Pinned, Groups and Idle. Working, Snoozed and Settled stay at the bottom. Hover a chat to read its status in words.
-
-**Machines.** CPU, memory and disk of every connected computer, at the bottom of the sidebar.
-
-**A one-line message box** that grows as you type.
-
-**Horizon,** a quiet black, white and gray theme, light or dark, plain or with a planet behind new chats.
-
-**And more:**
-
-- Comment on a part of a picture, PDF, video or HTML page
-- Drag files, chats and links into your message
-- Side chats open beside the chat
-- One status pill above the message box, and earlier updates folded above the answer
-- Usage left for each model in the model picker
-- Plain words for shell commands, with a diff of the files they changed
-- Moving dot marks for each kind of work, and pictures that load in small squares
 
 ## How it works
 
