@@ -1,8 +1,8 @@
 diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
-index 884924b479..30ec63ac34 100644
+index 19abca4011..d4eab598c9 100644
 --- a/pnpm-lock.yaml
 +++ b/pnpm-lock.yaml
-@@ -1534,6 +1534,9 @@ importers:
+@@ -1535,6 +1535,9 @@ importers:
        html-url-attributes:
          specifier: ^3.0.1
          version: 3.0.1
@@ -12,7 +12,7 @@ index 884924b479..30ec63ac34 100644
        jszip:
          specifier: 'catalog:'
          version: 3.10.1
-@@ -1573,6 +1576,9 @@ importers:
+@@ -1574,6 +1577,9 @@ importers:
        tailwind-merge:
          specifier: ^3.4.0
          version: 3.6.0
@@ -22,7 +22,7 @@ index 884924b479..30ec63ac34 100644
        tiff:
          specifier: 7.1.3
          version: 7.1.3
-@@ -12332,6 +12338,13 @@ packages:
+@@ -12333,6 +12339,13 @@ packages:
      resolution: {integrity: sha512-YYNsSlXBjMk92SKnkwvB5LOVSa6OznlFUGcsvrFgNJbJCd0M1XKeFVRc8ZByeCqz32FivYNHJVooLmdqrmvp/Q==}
      engines: {node: '>= 4'}
  
@@ -36,7 +36,7 @@ index 884924b479..30ec63ac34 100644
    immediate@3.0.6:
      resolution: {integrity: sha512-XXOFtyqDjNDAQxVfYxuF7g9Il/IbWmmlQg2MYKOH8ExIT1qg6xc4zyS3HaEEATgs1btfzxq15ciUiY7gjSXRGQ==}
  
-@@ -25649,6 +25662,12 @@ snapshots:
+@@ -25650,6 +25663,12 @@ snapshots:
  
    ignore@7.0.8: {}
  
